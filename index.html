@@ -1,1 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DDL看板</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== 首页 Dashboard ==================== -->
+    <div class="page active" id="home">
+      <div class="home-header">
+        <div class="header-top">
+          <div>
+            <div class="greeting" id="greeting-text">Good morning, Jia 👋</div>
+            <div class="subtitle" id="motivational-quote">别忘了，你是一道光的骏马</div>
+          </div>
+          <button class="icon-btn" onclick="switchPage('ai')">🔔</button>
+        </div>
+
+        <div class="active-task-card">
+          <div class="info">
+            <div class="status-row">
+              <span class="status-dot"></span>
+              <span>专注中</span>
+            </div>
+            <div class="title">大学英语四级词汇</div>
+            <div class="meta">今日 14:00 · 剩余 43分钟</div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 62%"></div>
+            </div>
+          </div>
+          <img class="active-task-ip" src="assets/figma-ip.png" alt="IP">
+        </div>
+
+        <div class="header-stats">
+          <div class="header-stat-card">
+            <div class="value">3个</div>
+            <div class="label">今日任务</div>
+          </div>
+          <div class="header-stat-card">
+            <div class="value">2.5h</div>
+            <div class="label">学习时长</div>
+          </div>
+          <div class="header-stat-card">
+            <div class="value">72%</div>
+            <div class="label">完成率</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="title">
+          <span class="icon">🔥</span>
+          <span>紧急任务</span>
+        </div>
+        <a href="#" class="link" onclick="switchPage('tasks')">全部 ></a>
+      </div>
+      <div class="task-row">
+        <div class="h-task-card">
+          <span class="tag tag-english">英语</span>
+          <div class="title">大学英语四级词汇</div>
+          <div class="time">⏰ 14:00-15:00</div>
+        </div>
+        <div class="h-task-card">
+          <span class="tag tag-physics">物理</span>
+          <div class="title">物理力学实验报告</div>
+          <div class="time">⏰ 16:00-17:30</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="title">
+          <span>今日学习任务</span>
+        </div>
+        <button class="fab" id="fab-home">+</button>
+      </div>
+      <div class="task-list" id="today-task-list">
+        <!-- 由 JS 渲染 -->
+      </div>
+
+      <div class="plan-suggestion">
+        <div class="plan-cat-wrap">
+          <div class="plan-cat-bg"></div>
+          <img class="plan-cat" src="assets/plan-cat.png" alt="小猫">
+        </div>
+        <div class="plan-info">
+          <div class="plan-title">今日计划建议</div>
+          <p>根据你的任务和专注力分析，我为你生成了今天的学习计划哦~</p>
+          <button class="plan-btn" onclick="switchPage('ai')">查看今日计划 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 任务 ==================== -->
+    <div class="page" id="tasks">
+      <div class="page-header">
+        <h1>截止日期看板</h1>
+        <div class="avatar avatar-small">J</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-view="timeline">时间轴</button>
+        <button class="tab" data-view="archive">归档</button>
+        <button class="tab" data-view="calendar">日历</button>
+      </div>
+
+      <div class="timeline-view">
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <div class="archive-view" style="display: none;">
+        <div class="tabs" id="archive-tabs">
+          <button class="tab active" data-filter="all">全部</button>
+          <button class="tab" data-filter="completed">已完成</button>
+          <button class="tab" data-filter="overdue">已逾期</button>
+        </div>
+        <div class="task-list" id="archive-list">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+
+      <div class="calendar-view" style="display: none;">
+        <div class="flex-between mb-3">
+          <h2 class="calendar-title" id="calendar-title" onclick="toggleDatePicker()">2025年7月</h2>
+          <div>
+            <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">&lt;</button>
+            <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">&gt;</button>
+          </div>
+        </div>
+
+        <div class="date-picker" id="date-picker" style="display:none;">
+          <div class="date-picker-year">
+            <button class="btn btn-ghost btn-sm" onclick="changeYear(-1)">&lt;</button>
+            <span id="date-picker-year">2025</span>
+            <button class="btn btn-ghost btn-sm" onclick="changeYear(1)">&gt;</button>
+          </div>
+          <div class="date-picker-months" id="date-picker-months">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid">
+          <!-- 由 JS 渲染 -->
+        </div>
+        <div class="calendar-task-list" id="calendar-task-list" style="display:none;">
+          <div class="section-header">
+            <div class="title" id="calendar-date-label">7月23日 任务</div>
+            <button class="btn btn-ghost btn-sm" onclick="hideCalendarTasks()">收起</button>
+          </div>
+          <div class="task-list" id="calendar-tasks-content"></div>
+        </div>
+      </div>
+
+      <button class="fab fab-fixed" id="fab">+</button>
+    </div>
+
+    <!-- ==================== 考试 ==================== -->
+    <div class="page" id="exams">
+      <div class="exam-header">
+        <div class="exam-title-wrap">
+          <h1 class="exam-page-title">考试</h1>
+          <p class="exam-subtitle">全力以赴，未来可期！</p>
+        </div>
+        <div class="exam-calendar-icon" onclick="openExamCalendar()">📅</div>
+      </div>
+
+      <!-- 最近考试 -->
+      <div class="featured-exam" id="featured-exam">
+        <!-- 由 JS 渲染 -->
+      </div>
+
+      <!-- 我的考试 -->
+      <div class="exam-section-header">
+        <div class="exam-section-title">我的考试 (<span id="exam-count">0</span>)</div>
+        <a href="javascript:void(0)" class="exam-link" onclick="openExamCalendar()">全部 &gt;</a>
+      </div>
+      <div class="exam-list-card">
+        <div class="exam-list" id="exam-list">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+
+      <!-- 整体复习进度 -->
+      <div class="exam-section-header">
+        <div class="exam-section-title">整体复习进度</div>
+        <div class="exam-study-time">本周学习时长 <span id="weekly-study-hours">18.6h</span></div>
+      </div>
+      <div class="progress-overview">
+        <div class="progress-ring-wrap">
+          <div class="progress-ring" id="progress-ring">
+            <svg viewBox="0 0 120 120">
+              <circle class="progress-ring-track" cx="60" cy="60" r="52"></circle>
+              <circle class="progress-ring-fill" id="progress-ring-fill" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="progress-ring-text">
+              <span class="progress-ring-value" id="overall-progress">65%</span>
+            </div>
+          </div>
+          <div class="progress-ring-label">总体掌握度</div>
+          <div class="progress-ring-change">较上周 <span>↑12%</span></div>
+        </div>
+        <div class="progress-chart-wrap">
+          <div class="progress-chart-y">
+            <span>100%</span>
+            <span>50%</span>
+            <span>0%</span>
+          </div>
+          <div class="progress-chart" id="progress-chart">
+            <svg viewBox="0 0 200 100" preserveAspectRatio="none">
+              <polyline class="progress-chart-line" id="progress-chart-line" points="0,80 40,70 80,65 120,60 160,50 200,30"></polyline>
+              <polygon class="progress-chart-area" id="progress-chart-area" points="0,80 40,70 80,65 120,60 160,50 200,30 200,100 0,100"></polygon>
+            </svg>
+            <div class="progress-chart-x">
+              <span>7/17</span>
+              <span>7/18</span>
+              <span>7/19</span>
+              <span>7/20</span>
+              <span>7/21</span>
+              <span>7/22</span>
+              <span>7/23</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== AI助手 ==================== -->
+    <div class="page" id="ai">
+      <div class="ai-hero">
+        <div class="ai-hero-text">
+          <h1>Hi, 我是你的学习助手小可 ✨</h1>
+          <p>有什么可以帮你的吗？</p>
+        </div>
+        <img class="ai-hero-mascot" src="assets/figma-ai-cat.png" alt="小可">
+      </div>
+
+      <div class="ai-chips">
+        <button class="ai-chip" onclick="sendAIQuick('帮我安排今晚学习')">帮我安排今晚学习</button>
+        <button class="ai-chip" onclick="sendAIQuick('分析我的拖延原因')">分析我的拖延原因</button>
+        <button class="ai-chip" onclick="sendAIQuick('生成复习计划')">生成复习计划</button>
+      </div>
+
+      <div class="ai-insight">
+        <p class="ai-insight-title">我发现你有 <strong id="ai-urgent-count">2</strong> 个任务即将截止，并为你做了分析 👇</p>
+        <div class="ai-task-list" id="ai-task-list">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+
+      <div class="ai-analysis-card">
+        <div class="ai-card-title">🧠 AI 分析</div>
+        <ul class="ai-analysis-list">
+          <li>根据你的历史数据，预计需要 <strong>4.5 小时</strong>完成</li>
+          <li>你通常在晚上 <strong>20:00-22:00</strong> 效率最高</li>
+          <li>建议今天完成 <strong>50%</strong>，明天完成剩余部分</li>
+        </ul>
+      </div>
+
+      <div class="ai-plan-card">
+        <div class="ai-plan-header">
+          <div>
+            <div class="ai-card-title">💡 我的建议</div>
+            <div class="ai-plan-title">今日学习建议计划</div>
+          </div>
+        </div>
+        <div class="ai-plan-slots" id="ai-plan-slots">
+          <!-- 由 JS 渲染 -->
+        </div>
+        <img class="ai-plan-mascot" src="assets/figma-exam-photo.png" alt="小可">
+      </div>
+
+      <div class="ai-quick-actions">
+        <button class="ai-quick-action" onclick="sendAIQuick('学习计划')">学习计划</button>
+        <button class="ai-quick-action" onclick="sendAIQuick('效率分析')">效率分析</button>
+        <button class="ai-quick-action" onclick="sendAIQuick('考试预测')">考试预测</button>
+        <button class="ai-quick-action" onclick="sendAIQuick('知识点问答')">知识点问答</button>
+      </div>
+
+      <div class="ai-chat-area">
+        <div class="chat-container" id="chat-messages">
+          <!-- 初始问候已移除 -->
+        </div>
+        <div class="chat-input-area">
+          <button class="chat-emoji-btn">☺</button>
+          <input type="text" class="chat-input" id="chat-input" placeholder="输入你的问题...">
+          <button class="send-btn" id="send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 我的 ==================== -->
+    <div class="page" id="profile">
+      <div class="profile-header">
+        <div>
+          <h1>我的</h1>
+          <p class="profile-subtitle">每一次努力，都在塑造更好的你 ✨</p>
+        </div>
+        <img class="profile-ip" src="assets/figma-ip.png" alt="IP 形象">
+        <div class="profile-actions">
+          <button class="profile-icon-btn" onclick="switchPage('settings-page')">⚙️</button>
+          <button class="profile-icon-btn" onclick="alert('通知')">
+            🔔
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 登录状态与同步入口（由 JS 渲染） -->
+      <div class="auth-status-card" id="auth-status-card"></div>
+
+      <div class="profile-card profile-logged-in-only profile-namecard">
+        <div class="profile-user">
+          <img class="profile-avatar" id="profile-avatar" src="assets/profile-avatar.jpg" alt="Jia">
+          <div class="profile-info">
+            <div class="profile-name" id="profile-name">Jia <span class="profile-sparkle">✨</span></div>
+            <div class="profile-email" id="profile-email"></div>
+            <div class="profile-major" id="profile-major">大三 · 视觉传达设计</div>
+            <div class="profile-level" id="profile-level">Lv.12 学习探索者</div>
+          </div>
+        </div>
+        <div class="profile-exp">
+          <div class="profile-exp-bar">
+            <div class="profile-exp-fill" id="profile-exp-fill"></div>
+          </div>
+          <div class="profile-exp-text" id="profile-exp-text">1200/1800 EXP</div>
+        </div>
+        <div class="profile-stats" id="profile-stats">
+          <div class="profile-stat">
+            <div class="profile-stat-value">14天</div>
+            <div class="profile-stat-label">连续学习天数</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value">128个</div>
+            <div class="profile-stat-label">完成任务</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value">156h</div>
+            <div class="profile-stat-label">专注时长</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value">12枚</div>
+            <div class="profile-stat-label">获得徽章</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-section profile-logged-in-only">
+        <div class="profile-section-header">
+          <h2 class="profile-section-title">成就徽章</h2>
+          <a href="javascript:void(0)" class="profile-section-link" onclick="alert('查看全部徽章')">全部 &gt;</a>
+        </div>
+        <div class="profile-badge-grid" id="profile-badge-grid">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+
+      <div class="profile-section profile-logged-in-only">
+        <div class="profile-section-header">
+          <h2 class="profile-section-title">学习数据</h2>
+          <div class="profile-dropdown">
+            <span>本周</span>
+            <span class="profile-dropdown-arrow">▼</span>
+          </div>
+        </div>
+        <div class="profile-data-grid" id="profile-data-grid">
+          <div class="profile-data-item">
+            <div class="profile-data-label">学习时长</div>
+            <div class="profile-data-value">18.6 h</div>
+            <div class="profile-data-change up">较上周 ↑20%</div>
+          </div>
+          <div class="profile-data-item">
+            <div class="profile-data-label">完成任务</div>
+            <div class="profile-data-value">15 个</div>
+            <div class="profile-data-change up">较上周 ↑36%</div>
+          </div>
+          <div class="profile-data-item">
+            <div class="profile-data-label">专注次数</div>
+            <div class="profile-data-value">28 次</div>
+            <div class="profile-data-change up">较上周 ↑12%</div>
+          </div>
+          <div class="profile-data-item">
+            <div class="profile-data-label">平均专注</div>
+            <div class="profile-data-value">45 min</div>
+            <div class="profile-data-change up">较上周 ↑8%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-menu-row profile-logged-in-only">
+        <a href="javascript:void(0)" class="profile-menu-card" onclick="alert('我的收藏')">
+          <div class="profile-menu-title">我的收藏</div>
+          <div class="profile-menu-subtitle">12 个内容</div>
+        </a>
+        <a href="javascript:void(0)" class="profile-menu-card" onclick="alert('学习笔记')">
+          <div class="profile-menu-title">学习笔记</div>
+          <div class="profile-menu-subtitle">36 篇笔记</div>
+        </a>
+      </div>
+
+      <div class="profile-section">
+        <h2 class="profile-section-title">更多功能</h2>
+        <div class="profile-more-grid">
+          <a href="javascript:void(0)" class="profile-more-item" onclick="alert('日历订阅')">
+            <span class="profile-more-icon">📅</span>
+            <span>日历订阅</span>
+          </a>
+          <a href="javascript:void(0)" class="profile-more-item" onclick="alert('数据报告')">
+            <span class="profile-more-icon">📊</span>
+            <span>数据报告</span>
+          </a>
+          <a href="javascript:void(0)" class="profile-more-item" onclick="alert('自定义标签')">
+            <span class="profile-more-icon">🏷️</span>
+            <span>自定义标签</span>
+          </a>
+          <a href="javascript:void(0)" class="profile-more-item" onclick="alert('回收站')">
+            <span class="profile-more-icon">🗑️</span>
+            <span>回收站</span>
+          </a>
+          <a href="javascript:void(0)" class="profile-more-item" onclick="alert('帮助与反馈')">
+            <span class="profile-more-icon">❓</span>
+            <span>帮助与反馈</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 设置页面 ==================== -->
+    <div class="page" id="settings-page">
+      <div class="settings-header">
+        <button class="settings-back" onclick="switchPage('profile')">←</button>
+        <h1>设置</h1>
+      </div>
+
+      <div class="settings-section">
+        <h2 class="settings-section-title">云端同步</h2>
+        <div class="settings-menu">
+          <button class="settings-menu-item" onclick="handleSyncClick()" id="settings-sync-btn">
+            <span class="settings-menu-icon">☁️</span>
+            <span class="settings-menu-text">立即同步</span>
+            <span class="settings-menu-arrow">›</span>
+          </button>
+          <button class="settings-menu-item" onclick="handleLoadClick()">
+            <span class="settings-menu-icon">↩️</span>
+            <span class="settings-menu-text">恢复数据</span>
+            <span class="settings-menu-arrow">›</span>
+          </button>
+        </div>
+        <div class="settings-sync-status" id="settings-sync-status"></div>
+      </div>
+
+      <div class="settings-section">
+        <h2 class="settings-section-title">账号</h2>
+        <div class="settings-menu">
+          <button class="settings-menu-item settings-menu-danger" onclick="handleSignOut()">
+            <span class="settings-menu-icon">🚪</span>
+            <span class="settings-menu-text">退出登录</span>
+            <span class="settings-menu-arrow">›</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 底部导航 ==================== -->
+    <nav class="tab-bar">
+      <a href="#" class="tab-item active" data-page="home">
+        <img class="tab-icon" src="assets/tab-home.png" alt="首页">
+        <span>首页</span>
+      </a>
+      <a href="#" class="tab-item" data-page="tasks">
+        <img class="tab-icon" src="assets/tab-tasks.png" alt="任务">
+        <span>任务</span>
+      </a>
+      <a href="#" class="tab-item" data-page="exams">
+        <img class="tab-icon" src="assets/tab-exams.png" alt="考试">
+        <span>考试</span>
+      </a>
+      <a href="#" class="tab-item" data-page="ai">
+        <img class="tab-icon" src="assets/tab-ai.png" alt="AI助手">
+        <span>AI助手</span>
+      </a>
+      <a href="#" class="tab-item" data-page="profile">
+        <img class="tab-icon" src="assets/tab-profile.png" alt="我的">
+        <span>我的</span>
+      </a>
+    </nav>
+
+    <!-- ==================== 考试日历弹窗 ==================== -->
+    <div class="modal" id="exam-calendar-modal">
+      <div class="modal-content exam-calendar-content">
+        <div class="modal-header">
+          <h2>考试日历</h2>
+          <button class="close-btn" onclick="closeExamCalendar()">&times;</button>
+        </div>
+        <div class="exam-calendar-wrap">
+          <div class="exam-calendar-month">
+            <button class="exam-calendar-nav" onclick="changeExamCalendarMonth(-1)">&lt;</button>
+            <span id="exam-calendar-month-label">2026年8月</span>
+            <button class="exam-calendar-nav" onclick="changeExamCalendarMonth(1)">&gt;</button>
+          </div>
+          <div class="exam-calendar-weekdays">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div class="exam-calendar-grid" id="exam-calendar-grid">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 考试详情弹窗 ==================== -->
+    <div class="modal" id="exam-detail-modal">
+      <div class="modal-content exam-detail-content">
+        <div class="modal-header">
+          <h2>考试详情</h2>
+          <button class="close-btn" onclick="closeExamDetail()">&times;</button>
+        </div>
+        <div class="exam-detail-body" id="exam-detail-body">
+          <!-- 由 JS 渲染 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 新建任务弹窗 ==================== -->
+    <div class="modal" id="task-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>新建任务</h2>
+          <button class="close-btn">&times;</button>
+        </div>
+
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-modal-tab="manual" onclick="switchModalTab('manual')">手动输入</button>
+          <button class="modal-tab" data-modal-tab="ai-text" onclick="switchModalTab('ai-text')">AI 文本识别</button>
+          <button class="modal-tab" data-modal-tab="ai-ocr" onclick="switchModalTab('ai-ocr')">AI 图文识别</button>
+        </div>
+
+        <form id="task-form" onsubmit="handleTaskSubmit(event)">
+          <div class="modal-panel active" id="panel-manual">
+            <div class="form-group">
+              <label class="form-label">任务名称</label>
+              <input type="text" name="title" class="form-input" placeholder="例如：数据结构第三章作业" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">课程</label>
+              <input type="text" name="course" class="form-input" placeholder="例如：数据结构">
+            </div>
+            <div class="form-group">
+              <label class="form-label">截止时间</label>
+              <input type="datetime-local" name="deadline" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">预计耗时（分钟）</label>
+              <input type="number" name="estimated_time" class="form-input" placeholder="120" value="120">
+            </div>
+            <div class="form-group">
+              <label class="form-label">重要程度</label>
+              <select name="priority" class="form-select">
+                <option value="normal">普通</option>
+                <option value="important">重要</option>
+                <option value="urgent">紧急</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">创建任务</button>
+          </div>
+
+          <div class="modal-panel" id="panel-ai-text">
+            <div class="form-group ai-parse-box">
+              <label class="form-label">AI 文本识别</label>
+              <textarea id="ai-parse-input" class="form-textarea" rows="5" placeholder="例如：明天下午3点前完成高数第三章复习，预计2小时，比较重要"></textarea>
+              <button type="button" class="btn btn-primary btn-block mt-2" id="ai-parse-btn" onclick="aiParseTask()">✨ AI 识别并填充</button>
+              <div class="ai-parse-tip">输入一段自然语言，AI 会自动提取任务名称、课程、截止时间和优先级</div>
+            </div>
+          </div>
+
+          <div class="modal-panel" id="panel-ai-ocr">
+            <div class="form-group ai-parse-box">
+              <label class="form-label">AI 图文识别</label>
+              <div class="ocr-upload" id="ocr-upload-area" onclick="document.getElementById('ocr-file').click()">
+                <div class="ocr-icon">📷</div>
+                <div class="ocr-text">点击上传图片或截图</div>
+                <div class="ocr-tip">AI 会自动识别图片中的任务信息</div>
+              </div>
+              <input type="file" id="ocr-file" accept="image/*" style="display:none" onchange="handleOCRUpload(event)">
+              <div id="ocr-preview" class="ocr-preview" style="display:none;">
+                <img id="ocr-preview-img" src="" alt="预览">
+                <button type="button" class="btn btn-primary btn-block mt-2" id="ocr-parse-btn" onclick="aiOCRParse()">✨ 识别图片内容</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 登录/注册弹窗 ==================== -->
+  <div class="modal auth-modal" id="auth-modal">
+    <div class="modal-content auth-modal-content">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">登录</h2>
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login" onclick="switchAuthTab('login')">登录</button>
+        <button class="auth-tab" data-auth-tab="register" onclick="switchAuthTab('register')">注册</button>
+      </div>
+
+      <div id="auth-message" class="auth-message"></div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">邮箱</label>
+          <input type="email" name="email" class="form-input" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" name="password" class="form-input" placeholder="至少 6 位密码" required>
+        </div>
+        <div class="form-group auth-register-only" style="display:none;">
+          <label class="form-label">确认密码</label>
+          <input type="password" name="confirmPassword" class="form-input" placeholder="再次输入密码">
+        </div>
+        <div class="form-group auth-register-only" style="display:none;">
+          <label class="form-label">昵称</label>
+          <input type="text" name="nickname" class="form-input" placeholder="怎么称呼你">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">登录</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
 
